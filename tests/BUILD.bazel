@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+cc_test(
+    name = "all_tests",
+    size = "small",
+    srcs = [
+        "tensor_test.cpp",
+        "ops_test.cpp",
+        "metal_test.cpp",
+        "gpt_test.cpp",
+    ],
+    data = ["//shaders:kernels"],
+    visibility = ["//visibility:public"],
+    deps = [
+        "//transformer",
+        "@googletest//:gtest_main",
+        "@bazel_tools//tools/cpp/runfiles",
+    ],
+)

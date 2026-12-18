@@ -1,0 +1,11 @@
+# Root package — aliases for common entry points.
+
+alias(
+    name = "demo",
+    actual = "//apps:demo",
+)
+
+alias(
+    name = "tests",
+    actual = "//tests:all_tests",
+)

@@ -1,0 +1,10 @@
+load("//shaders:metal.bzl", "metal_library")
+
+metal_library(
+    name = "kernels",
+    srcs = [
+        "softmax.metal",
+        "matmul.metal",
+    ],
+    visibility = ["//visibility:public"],
+)

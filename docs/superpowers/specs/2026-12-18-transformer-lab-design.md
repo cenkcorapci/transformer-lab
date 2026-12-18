@@ -1,7 +1,7 @@
 # Transformer Lab — Design Spec
 
 **Date:** 2026-12-18  
-**Status:** Approved in conversation; awaiting final review of this document  
+**Status:** Approved; v0 spine implemented  
 **Inspired by:** [rasbt/LLMs-from-scratch](https://github.com/rasbt/LLMs-from-scratch) (concepts & curriculum, not a Python port)
 
 ## Goal

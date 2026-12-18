@@ -1,0 +1,77 @@
+load("@rules_cc//cc:defs.bzl", "cc_import", "cc_library")
+
+_CORE_HDRS = [
+    "core/device.hpp",
+    "core/error.hpp",
+    "core/tensor.hpp",
+]
+
+_OPS_SRCS = [
+    "ops/matmul.cpp",
+    "ops/softmax.cpp",
+    "ops/layernorm.cpp",
+]
+
+_OPS_HDRS = [
+    "ops/matmul.hpp",
+    "ops/softmax.hpp",
+    "ops/layernorm.hpp",
+]
+
+_NN_HDRS = [
+    "nn/linear.hpp",
+    "nn/attention.hpp",
+    "nn/mlp.hpp",
+    "nn/block.hpp",
+    "nn/gpt.hpp",
+]
+
+_DATA_HDRS = [
+    "data/tokenizer.hpp",
+]
+
+# Compile Objective-C Metal backend with system clang (avoids apple_support /
+# Xcode license requirements for the C++ spine).
+genrule(
+    name = "metal_backend_obj",
+    srcs = [
+        "gpu/metal_backend.m",
+        "gpu/metal_backend.h",
+    ],
+    outs = ["metal_backend.o"],
+    cmd = """
+set -euo pipefail
+SDKROOT=$$(xcrun --show-sdk-path)
+clang -c -fobjc-arc -fmodules -Wno-unused-command-line-argument \
+  -mmacosx-version-min=14.0 \
+  -isysroot "$$SDKROOT" \
+  -I$$(pwd) \
+  $(location gpu/metal_backend.m) \
+  -o "$@"
+""",
+)
+
+cc_import(
+    name = "metal_backend_import",
+    objects = [":metal_backend_obj"],
+)
+
+cc_library(
+    name = "transformer",
+    srcs = _OPS_SRCS + [
+        "gpu/metal_context.cpp",
+    ],
+    hdrs = _CORE_HDRS + _OPS_HDRS + _NN_HDRS + _DATA_HDRS + [
+        "gpu/metal_context.hpp",
+        "gpu/metal_backend.h",
+    ],
+    includes = [".."],
+    linkopts = [
+        "-framework",
+        "Metal",
+        "-framework",
+        "Foundation",
+    ],
+    visibility = ["//visibility:public"],
+    deps = [":metal_backend_import"],
+)

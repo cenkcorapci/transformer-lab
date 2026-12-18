@@ -40,7 +40,7 @@
 # debug information files
 *.dwo
 
-# CMake build directories
+# CMake (legacy)
 build/
 build-*/
 cmake-build-*/
@@ -50,6 +50,13 @@ cmake_install.cmake
 install_manifest.txt
 CTestTestfile.cmake
 _deps/
+
+# Bazel
+bazel-bin/
+bazel-out/
+bazel-testlogs/
+bazel-transformer-lab/
+bazel-*
 
 # Ninja
 .ninja_deps
@@ -71,28 +78,16 @@ DerivedData/
 .Spotlight-V100
 .Trashes
 
-# Metal compiled libraries
-*.metallib
+# Metal compiled intermediates (Bazel outs are under bazel-*)
 *.air
 
-# CLion / IntelliJ
+# Editors
 .idea/
 *.iml
-
-# VSCode
 .vscode/
 !.vscode/extensions.json
 !.vscode/settings.json.example
-
-# clangd
 .cache/
 
 # Logs
 *.log
-
-# Conan / vcpkg
-conanbuildinfo.*
-conaninfo.txt
-graph_info.json
-vcpkg_installed/
-

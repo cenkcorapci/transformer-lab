@@ -6,30 +6,17 @@ on:
   pull_request:
     branches: ["main", "master", "develop"]
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 permissions:
   contents: read
 
 jobs:
   clang-format:
-    name: clang-format check
+    name: clang-format
     runs-on: macos-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install clang-format
-        run: |
-          brew install clang-format || true
-          clang-format --version
-
+      - uses: actions/checkout@v4
       - name: Check formatting
         run: |
-          find . \
-            \( -path ./build -o -path ./_deps \) -prune \
-            -o \( -name "*.cpp" -o -name "*.hpp" -o -name "*.h" \) -print \
-            | xargs clang-format --dry-run --Werror --style=file
+          brew install clang-format
+          find transformer apps tests -name '*.cpp' -o -name '*.hpp' -o -name '*.mm' \
+            | xargs clang-format --dry-run --Werror

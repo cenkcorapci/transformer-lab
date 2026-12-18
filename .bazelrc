@@ -1,0 +1,16 @@
+# C++20
+build --cxxopt=-std=c++20
+build --host_cxxopt=-std=c++20
+build --macos_minimum_os=14.0
+build --host_macos_minimum_os=14.0
+
+# Use Command Line Tools for C++ (works before Xcode license is accepted).
+build --action_env=DEVELOPER_DIR=/Library/Developer/CommandLineTools
+build --host_action_env=DEVELOPER_DIR=/Library/Developer/CommandLineTools
+
+# Friendlier errors
+build --verbose_failures
+test --test_output=errors
+
+# Keep runfiles easy to locate for metallib data
+build --enable_runfiles

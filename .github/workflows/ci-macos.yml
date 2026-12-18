@@ -15,51 +15,21 @@ permissions:
 
 jobs:
   build-and-test:
-    name: Build & Test (macOS)
+    name: Build & Test (macOS / Bazel)
     runs-on: macos-latest
-
-    strategy:
-      fail-fast: false
-      matrix:
-        build_type: [Debug, Release]
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install Ninja
-        run: brew install ninja
-
-      - name: Cache CMake dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            build/_deps
-          key: ${{ runner.os }}-cmake-deps-${{ hashFiles('cmake/Dependencies.cmake') }}
-          restore-keys: |
-            ${{ runner.os }}-cmake-deps-
-
-      - name: Configure CMake
-        run: |
-          cmake -B build \
-            -G Ninja \
-            -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
-            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
-            -DMTL_ENABLE_TESTS=ON \
-            -DMTL_ENABLE_BENCHMARKS=ON \
-            -DMTL_ENABLE_METAL=ON
+      - name: Install Bazelisk
+        run: brew install bazelisk
 
       - name: Build
-        run: cmake --build build --parallel
+        run: make build
 
-      - name: Run unit tests
-        working-directory: build
-        run: ctest --output-on-failure --parallel 4
+      - name: Test
+        run: make test
 
-      - name: Run benchmarks (smoke test)
-        working-directory: build
-        run: |
-          ./benchmarks_runner \
-            --benchmark_format=console \
-            --benchmark_filter="BM_TensorAlloc/1024" \
-            --benchmark_repetitions=1
+      - name: Demo smoke
+        run: make demo
